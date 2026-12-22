@@ -1,0 +1,23 @@
+{
+  "name": "krikbuzz-live",
+  "version": "1.0.0",
+  "scripts": {
+    "dev": "concurrently -k \"npm run dev:server\" \"npm run dev:client\"",
+    "dev:server": "node --watch server/src/server.js",
+    "dev:client": "npm run dev -w client",
+    "start": "node server/src/server.js",
+    "build": "npm run build -w client",
+    "test": "node --test"
+  },
+  "license": "ISC",
+  "type": "module",
+  "devDependencies": {
+    "mongodb-memory-server-core": "^12.1.0",
+    "concurrently": "^9.2.0"
+  },
+  "private": true,
+  "workspaces": [
+    "client",
+    "server"
+  ]
+}

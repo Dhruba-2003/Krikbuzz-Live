@@ -1,4 +1,5 @@
 import './config/env.js'
+import { attachHub } from './websocket/hub.js'
 import mongoose from 'mongoose'
 import { createApp } from './app.js'
 import { connect } from './config/db.js'
@@ -9,8 +10,16 @@ const server = app.listen(process.env.PORT || 4000, () => {
   console.log('Krikbuzz http://localhost:' + server.address().port)
 })
 
+const game = app.locals.game
+const hub = attachHub(server, game.getState)
+game.onBall(hub.broadcast)
+const timer = setInterval(game.tick, 2500)
+
 function stop() {
+  clearInterval(timer)
+  hub.close()
   server.close(async () => {
+    await game.drain()
     await mongoose.disconnect()
     await local?.stop({ doCleanup: false })
   })

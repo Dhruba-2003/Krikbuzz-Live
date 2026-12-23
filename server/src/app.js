@@ -1,3 +1,5 @@
+import { matches } from './routes/matches.js'
+import { simulator } from './simulator/simulator.js'
 import express from 'express'
 import { auth } from './routes/auth.js'
 
@@ -6,6 +8,8 @@ export async function createApp() {
   app.use(express.json({ limit: '8kb' }))
   app.get('/api/health', (req, res) => res.json({ status: 'ok' }))
   await auth(app)
+  app.locals.game = await simulator()
+  matches(app, app.locals.game)
   app.use(express.static('client/dist'))
   app.use((err, req, res, next) => {
     if (err.code === 11000) return res.status(409).json({ error: 'Email already registered.' })

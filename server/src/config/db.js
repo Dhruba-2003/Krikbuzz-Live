@@ -1,3 +1,5 @@
+import { Match } from '../models/Match.js'
+import { Ball } from '../models/Ball.js'
 import { User } from '../models/User.js'
 import mongoose from 'mongoose'
 import { mkdirSync } from 'node:fs'
@@ -17,6 +19,6 @@ export async function connect() {
     uri = local.getUri('krikbuzz')
   }
   await mongoose.connect(uri)
-  await User.init()
+  await Promise.all([User.init(), Match.init(), Ball.init()])
   return local
 }

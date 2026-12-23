@@ -1,6 +1,6 @@
 # Krikbuzz Live
 
-Day 1 brings together a React and Vite frontend, Express API and MongoDB account storage. Fans can create accounts, sign in and sign out. The server verifies bearer tokens and account roles.
+Follow a simulated India vs Australia T20 with fictional players. The public match centre shows the score, legal overs, run rate, batting and bowling figures, over history and a filterable delivery feed. Sign up or sign in for a fan account.
 
 ## Local development
 
@@ -17,6 +17,18 @@ To seed an administrator, set ADMIN_EMAIL and ADMIN_PASSWORD to a new account be
 - POST /api/auth/login accepts email and password.
 - GET /api/auth/me returns the signed-in user with bearer authentication.
 
+- GET /api/matches lists the current demo.
+- GET /api/matches/demo and /api/matches/demo/scorecard return the current snapshot and cycle deliveries.
+- GET /api/matches/demo/balls?since=42 returns every ball after sequence 42 in order.
+- POST /api/matches/demo/simulate triggers one extra delivery for an authenticated administrator.
+- WebSocket /ws?matchId=demo&since=42 replays later deliveries before switching to live updates.
+
+## Day 2 match engine
+
+The server starts a fresh database with 36 simulated deliveries. It adds one every 2.5 seconds. Each transaction saves the ball and score together before broadcasting. Wides and no-balls count as extras and do not advance the legal delivery count. The next match starts automatically after a result and sequence numbers continue across restarts and match cycles.
+
+The client reconnects with its last applied sequence. The server buffers new deliveries while it streams the stored gap, flushes that buffer and sends sync_complete. The UI only marks the connection live after checking the cursor. Commentary currently describes recorded outcomes using templates.
+
 ## Checks and hosting
 
-Run npm test for the isolated authentication test. Run npm run build followed by npm start to serve the compiled site on port 4000. For production configure MONGODB_URI and a random JWT_SECRET of at least 32 characters. Keep credentials outside Git.
+Run npm test for scoring, authentication, admin permissions, restart recovery and ordered replay across 50 local sockets. Use one always-on server instance and enable WebSocket upgrades on /ws. Run npm run build followed by npm start to serve the compiled site on port 4000. For production configure MONGODB_URI and a random JWT_SECRET of at least 32 characters. Keep credentials outside Git.

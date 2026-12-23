@@ -1,8 +1,11 @@
+import { MatchCenter } from './pages/MatchCenter'
 import { useEffect, useState } from 'react'
 import { Navbar } from './components/layout/Navbar'
 import { Account } from './components/auth/Account'
 
 export default function App() {
+  const [tab, go] = useState(0)
+  const [dark, theme] = useState(false)
   const [mode, setMode] = useState(null)
   const [user, setUser] = useState(null)
 
@@ -32,19 +35,10 @@ export default function App() {
   }
 
   return (
-    <>
-      <Navbar user={user} signIn={() => setMode('login')} signOut={signOut} />
-      <main>
-        <section>
-          <small>{user ? 'Your account' : 'Krikbuzz Live'}</small>
-          <h1>{user ? 'Welcome, ' + user.name : 'Your cricket community.'}</h1>
-          {user ? <p>{user.email} ? {user.role}</p> : <>
-            <p>Join fellow cricket fans with a free account.</p>
-            <button className="primary" onClick={() => setMode('signup')}>Create account</button>
-          </>}
-        </section>
-      </main>
+    <div className={dark ? 'dark' : ''}>
+      <Navbar {...{ user, tab, go, dark, theme }} signIn={() => setMode('login')} signOut={signOut} />
+      <MatchCenter {...{ user, tab, go }} />
       {mode && <Account signup={mode === 'signup'} close={() => setMode(null)} save={save} />}
-    </>
+    </div>
   )
 }

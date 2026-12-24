@@ -1,3 +1,5 @@
+import { predictions } from './routes/predictions.js'
+import { ZodError } from 'zod'
 import { matches } from './routes/matches.js'
 import { simulator } from './simulator/simulator.js'
 import express from 'express'
@@ -10,8 +12,10 @@ export async function createApp() {
   await auth(app)
   app.locals.game = await simulator()
   matches(app, app.locals.game)
+  predictions(app, app.locals.game)
   app.use(express.static('client/dist'))
   app.use((err, req, res, next) => {
+    if (err instanceof ZodError) return res.status(400).json({ error: 'Invalid request.' })
     if (err.code === 11000) return res.status(409).json({ error: 'Email already registered.' })
     res.status(err.status || 500).json({ error: 'Request failed. Please try again.' })
   })

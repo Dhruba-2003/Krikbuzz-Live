@@ -18,8 +18,10 @@ export default function App() {
       signal: controller.signal,
     }).then(async response => {
       if (sessionStorage.getItem('token') !== token) return
-      if (response.ok) setUser((await response.json()).user)
-      else if (response.status === 401) sessionStorage.removeItem('token')
+      if (response.ok) {
+        const { user } = await response.json()
+        if (sessionStorage.getItem('token') === token) setUser({ ...user, id: user.id ?? user._id })
+      } else if (response.status === 401) sessionStorage.removeItem('token')
     }).catch(() => {})
     return () => controller.abort()
   }, [])
@@ -37,7 +39,7 @@ export default function App() {
   return (
     <div className={dark ? 'dark' : ''}>
       <Navbar {...{ user, tab, go, dark, theme }} signIn={() => setMode('login')} signOut={signOut} />
-      <MatchCenter {...{ user, tab, go }} />
+      <MatchCenter {...{ user, tab, go }} show={() => setMode('login')} />
       {mode && <Account signup={mode === 'signup'} close={() => setMode(null)} save={save} />}
     </div>
   )

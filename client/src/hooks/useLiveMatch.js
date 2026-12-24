@@ -58,6 +58,10 @@ export function useLive() {
           clearTimeout(watchdog)
           watchdog = setTimeout(retry, 10000)
           const b = JSON.parse(data)
+          if (b.type === 'chat' || b.type === 'leaderboard') {
+            window.dispatchEvent(new CustomEvent('krikbuzz-event', { detail: b }))
+            return
+          }
           if (b.type === 'sync_complete') {
             if (b.seq !== current.state.seq) return retry()
             update('Live')

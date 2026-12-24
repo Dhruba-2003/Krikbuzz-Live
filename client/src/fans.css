@@ -1,0 +1,147 @@
+.prediction,
+.conversation,
+.standings {
+  order: 2;
+}
+.pick,
+.hint,
+.compose,
+.message,
+.welcome {
+  padding: 0 21px 17px;
+}
+.pick > div:first-child,
+.spread,
+.choices,
+.compose {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 9px;
+}
+.pick > div:first-child {
+  font-weight: 650;
+}
+.pick span,
+.pick small,
+.hint,
+.message small,
+.welcome {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 450;
+}
+.choices {
+  margin: 14px 0 10px;
+}
+.choices button {
+  background: var(--soft);
+  color: var(--green);
+  padding: 12px 4px;
+  white-space: nowrap;
+  gap: 4px;
+  border-radius: 9px;
+  flex: 1;
+  font-size: 17px;
+}
+.choices button[aria-pressed='true'] {
+  background: #05745d;
+  color: white;
+}
+button:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+.choices button[aria-pressed='true']:disabled {
+  opacity: 1;
+}
+.room {
+  min-height: 110px;
+  max-height: 330px;
+  overflow: auto;
+  border-block: 1px solid var(--edge);
+  overscroll-behavior: contain;
+}
+.message,
+.welcome {
+  padding-top: 16px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+.message + .message {
+  border-top: 1px solid var(--edge);
+}
+.message b,
+.standings td:last-child {
+  color: var(--green);
+}
+.message small {
+  margin-left: 6px;
+}
+.compose {
+  padding-block: 13px;
+}
+.compose input {
+  margin: 0;
+  min-width: 0;
+}
+.hint {
+  display: block;
+}
+.notice {
+  order: 1;
+  color: var(--muted);
+}
+.standings td:first-child {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+@media (min-width: 851px) and (max-width: 1020px) {
+  nav {
+    gap: 16px;
+  }
+  header .wrap {
+    gap: 10px;
+  }
+}
+@media (max-width: 850px) {
+  nav {
+    gap: 4px;
+    justify-content: space-between;
+  }
+  nav button {
+    font-size: clamp(11px, 3.2vw, 14px);
+  }
+  .grid .conversation,
+  .grid .standings,
+  .grid .prediction {
+    order: 1;
+  }
+  .pick,
+  .compose,
+  .hint {
+    padding-inline: 14px;
+  }
+
+  .grid .feed {
+    order: 4;
+  }
+  .grid .graph {
+    order: 5;
+  }
+  .grid .info {
+    order: 6;
+  }
+}
+
+
+.spread { flex-wrap: wrap }
+.spread b { color: var(--green) }
+@media (max-width: 380px) {
+  .choices button { font-size: 15px }
+  .standings td:first-child { white-space: normal }
+  .standings table { table-layout: fixed }
+  .standings th:first-child, .standings td:first-child { width: 32% }
+  .standings th:nth-child(3) { width: 27% }
+  .standings th:last-child { width: 17% }
+}

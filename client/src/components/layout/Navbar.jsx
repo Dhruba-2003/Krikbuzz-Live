@@ -11,7 +11,7 @@ export function Navbar({ user, signIn, signOut, tab, go, dark, theme }) {
             Krikbuzz <em>Live</em>
           </button>
           <nav>
-            {['Match centre', 'Scorecard', 'Overs'].map((t, k) => (
+            {['Match centre', 'Scorecard', 'Overs', 'Predict', 'Chat'].map((t, k) => (
               <button
                 key={t}
                 aria-pressed={tab === k}

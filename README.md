@@ -29,6 +29,17 @@ The server starts a fresh database with 36 simulated deliveries. It adds one eve
 
 The client reconnects with its last applied sequence. The server buffers new deliveries while it streams the stored gap, flushes that buffer and sends sync_complete. The UI only marks the connection live after checking the cursor. Commentary currently describes recorded outcomes using templates.
 
+## Day 3 fan features
+
+Sign in to predict runs for the next over. The first delivery locks that over, even a wide or no-ball. Totals include extras. Exact picks earn 10 points, adjacent picks earn 3 and other picks earn 0. Incomplete overs are void. Each simulated match starts a new leaderboard. The Predict tab shows your recent picks and rankings.
+
+- POST /api/matches/demo/predictions accepts innings, over and bucket (0-5, 6-10 or 11+). Innings and overs start at 1. A cycle can be supplied to reject stale picks. Duplicate or closed picks return HTTP 409.
+- GET /api/matches/demo/leaderboard and GET /api/matches/demo/predictions/me return standings and authenticated pick history.
+- GET /api/matches/demo/chat returns the latest 60 approved messages. POST to the same URL with text up to 300 characters. Sign-in is required for posting. The limit is five attempts per rolling ten seconds per account (HTTP 429). Abuse returns HTTP 422.
+- The match socket sends chat and leaderboard events alongside deliveries. Only ball events advance the delivery cursor.
+
+Set GEMINI_API_KEY and optionally GEMINI_MODEL in the server environment for AI moderation. Message text is sent to Gemini for classification after local screening. Without a key, development uses a limited local filter. Production rejects new chat submissions when moderation is unavailable (HTTP 503). No credentials belong in Git.
+
 ## Checks and hosting
 
 Run npm test for scoring, authentication, admin permissions, restart recovery and ordered replay across 50 local sockets. Use one always-on server instance and enable WebSocket upgrades on /ws. Run npm run build followed by npm start to serve the compiled site on port 4000. For production configure MONGODB_URI and a random JWT_SECRET of at least 32 characters. Keep credentials outside Git.

@@ -1,11 +1,17 @@
+import { Predictions, Leaderboard } from '../components/predictions/Predictions'
+import { Conversation } from '../components/chat/Conversation'
+import { useFanData } from '../hooks/useFanData'
 import { Radio, Activity, ChevronRight, MapPin } from 'lucide-react'
 import { teams } from '@krikbuzz/shared/cricketEngine.js'
 import { useLive } from '../hooks/useLiveMatch'
 import { Feed } from '../components/commentary/Feed'
 import { Hero, Figures, Graph, Flag, Chip } from '../components/scoreboard/Scoreboard'
 
-export function MatchCenter({ tab, go, user }) {
+export function MatchCenter({ tab, go, user, show }) {
   const [data, status] = useLive()
+  const live = status === 'Live'
+  const fan = useFanData(user, live)
+  const controls = { account: user, show, live, fan: { ...fan, openBoard: () => go(3) } }
   const s = data?.state
   const i = s?.frames.at(-1)
   return (
@@ -26,7 +32,15 @@ export function MatchCenter({ tab, go, user }) {
             <div className="grid">
               <div>
                 <Hero s={s} i={i} status={status} />
-                {tab === 0 ? (
+                {fan.error && <p className="notice" role="alert">{fan.error}</p>}
+                {tab === 3 && (
+                  <>
+                    <Leaderboard {...controls} />
+                    <Predictions {...controls} s={s} history />
+                  </>
+                )}
+                {tab === 4 && <Conversation {...controls} />}
+                {tab >= 3 ? null : tab === 0 ? (
                   <Feed balls={data.balls} />
                 ) : (
                   s.frames
@@ -74,6 +88,7 @@ export function MatchCenter({ tab, go, user }) {
                     <ChevronRight size={16} />
                   </button>
                 </section>
+                {tab !== 3 && <Predictions {...controls} s={s} />}
                 <Graph i={i} />
                 <section className="box info">
                   <h2>

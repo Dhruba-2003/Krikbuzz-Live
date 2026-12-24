@@ -1,3 +1,4 @@
+import { Message } from '../models/Message.js'
 import { Prediction } from '../models/Prediction.js'
 import { Match } from '../models/Match.js'
 import { Ball } from '../models/Ball.js'
@@ -20,6 +21,6 @@ export async function connect() {
     uri = local.getUri('krikbuzz')
   }
   await mongoose.connect(uri)
-  await Promise.all([User.init(), Match.init(), Ball.init(), Prediction.init()])
+  await Promise.all([User.init(), Match.init(), Ball.init(), Prediction.init(), Message.init()])
   return local
 }

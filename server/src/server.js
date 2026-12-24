@@ -12,6 +12,7 @@ const server = app.listen(process.env.PORT || 4000, () => {
 
 const game = app.locals.game
 const hub = attachHub(server, game.getState)
+app.locals.broadcast = hub.broadcast
 game.onBall(hub.broadcast)
 const timer = setInterval(game.tick, 2500)
 

@@ -1,3 +1,4 @@
+import { chat } from './routes/chat.js'
 import { predictions } from './routes/predictions.js'
 import { ZodError } from 'zod'
 import { matches } from './routes/matches.js'
@@ -13,6 +14,7 @@ export async function createApp() {
   app.locals.game = await simulator()
   matches(app, app.locals.game)
   predictions(app, app.locals.game)
+  chat(app, event => app.locals.broadcast?.(event))
   app.use(express.static('client/dist'))
   app.use((err, req, res, next) => {
     if (err instanceof ZodError) return res.status(400).json({ error: 'Invalid request.' })

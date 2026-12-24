@@ -37,5 +37,5 @@ export async function fixture(t) {
     })
     return (await r.json()).token
   }
-  return { game: app.locals.game, request, signup, server, url }
+  return { app, game: app.locals.game, request, signup, server, url }
 }

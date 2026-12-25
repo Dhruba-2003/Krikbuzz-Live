@@ -58,7 +58,14 @@ export function useLive() {
           clearTimeout(watchdog)
           watchdog = setTimeout(retry, 10000)
           const b = JSON.parse(data)
-          if (b.type === 'chat' || b.type === 'leaderboard') {
+          if (b.type === 'commentary') {
+            const balls = current.balls.map(ball => ball.seq === b.seq
+              ? { ...ball, commentary: b.commentary, source: b.source } : ball)
+            current = { ...current, balls }
+            set(current)
+            return
+          }
+          if (['chat', 'leaderboard', 'innings_summary'].includes(b.type)) {
             window.dispatchEvent(new CustomEvent('krikbuzz-event', { detail: b }))
             return
           }

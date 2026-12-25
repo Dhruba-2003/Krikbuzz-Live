@@ -672,3 +672,7 @@ input {
     margin-right: 6px;
   }
 }
+
+.report { order: 3 }
+.report summary { cursor: pointer; padding: 16px 20px; font-weight: 650; color: var(--green) }
+.report li { margin: 0 16px 8px 0; line-height: 1.5 }

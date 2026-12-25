@@ -1,3 +1,4 @@
+import { queueJobs } from '../workers/ai.js'
 import { settle, standings } from '../services/predictions.js'
 import mongoose from 'mongoose'
 import { fresh, deliver, teams } from '@krikbuzz/shared/cricketEngine.js'
@@ -13,11 +14,12 @@ export async function simulator() {
     for (let n = 0; n < 36; n++) {
       const delivery = deliver(state)
       state = delivery.state
-      history.push(delivery.event)
+      history.push(delivery)
     }
     await mongoose.connection.transaction(async session => {
       await Match.create([{ _id: 'demo', state }], { session })
-      await Ball.insertMany(history, { session })
+      await Ball.insertMany(history.map(d => d.event), { session })
+      for (const d of history) await queueJobs(d.state, d.event, session)
     })
   }
 
@@ -28,7 +30,7 @@ export async function simulator() {
     const task = tail.then(async () => {
       const previousCycle = state.cycle
       const { state: next, event } = deliver(state)
-      await mongoose.connection.transaction(async session => {
+      const recap = await mongoose.connection.transaction(async session => {
         const result = await Match.updateOne(
           { _id: 'demo', 'state.seq': state.seq },
           { $set: { state: next } },
@@ -37,9 +39,11 @@ export async function simulator() {
         if (!result.modifiedCount) throw Error('Another simulator advanced this match')
         await Ball.create([event], { session })
         await settle(next, event, session)
+        return queueJobs(next, event, session)
       })
       state = next
       publish(event)
+      if (recap) publish({ type: 'innings_summary', ...recap })
       if (next.frames.at(-1).done || (event.isLegal && event.ball === 6) || previousCycle !== next.cycle) {
         standings(event.cycle)
           .then(leaderboard => publish({ type: 'leaderboard', cycle: event.cycle, seq: event.seq, leaderboard }))

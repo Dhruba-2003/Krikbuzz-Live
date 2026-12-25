@@ -1,3 +1,4 @@
+import { Summaries } from '../components/ai/Summaries'
 import { Predictions, Leaderboard } from '../components/predictions/Predictions'
 import { Conversation } from '../components/chat/Conversation'
 import { useFanData } from '../hooks/useFanData'
@@ -33,6 +34,7 @@ export function MatchCenter({ tab, go, user, show }) {
               <div>
                 <Hero s={s} i={i} status={status} />
                 {fan.error && <p className="notice" role="alert">{fan.error}</p>}
+                {tab === 0 && <Summaries live={live} />}
                 {tab === 3 && (
                   <>
                     <Leaderboard {...controls} />

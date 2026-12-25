@@ -1,4 +1,5 @@
 import './config/env.js'
+import { worker } from './workers/ai.js'
 import { attachHub } from './websocket/hub.js'
 import mongoose from 'mongoose'
 import { createApp } from './app.js'
@@ -14,10 +15,12 @@ const game = app.locals.game
 const hub = attachHub(server, game.getState)
 app.locals.broadcast = hub.broadcast
 game.onBall(hub.broadcast)
+const stopWorker = worker(hub.broadcast)
 const timer = setInterval(game.tick, 2500)
 
 function stop() {
   clearInterval(timer)
+  stopWorker()
   hub.close()
   server.close(async () => {
     await game.drain()

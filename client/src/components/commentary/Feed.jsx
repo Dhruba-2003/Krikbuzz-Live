@@ -6,7 +6,7 @@ export function feedText(b) {
     {
       W: 'OUT! Bowled by ' + b.bowler + '.',
       Wd: 'Wide, one extra.',
-      Nb: 'No ball, one extra. Free hit to follow.',
+      Nb: b.freeHitNext ? 'No ball, one extra. Free hit to follow.' : 'No ball, one extra.',
       0: 'No run.',
       4: 'FOUR! Boundary for ' + b.batter + '.',
       6: 'SIX! ' + b.batter + ' adds six.',
@@ -39,7 +39,7 @@ export function Feed({ balls }) {
           <Chip v={b.outcome} />
           <div>
             {b.bowler} to {b.batter}
-            <small>{b.commentary || feedText(b)}</small>
+            <small>{b.source === 'gemini' && <b>AI · </b>}{b.commentary || feedText(b)}</small>
           </div>
         </article>
       ))}

@@ -27,7 +27,7 @@ To seed an administrator, set ADMIN_EMAIL and ADMIN_PASSWORD to a new account be
 
 The server starts a fresh database with 36 simulated deliveries. It adds one every 2.5 seconds. Each transaction saves the ball and score together before broadcasting. Wides and no-balls count as extras and do not advance the legal delivery count. The next match starts automatically after a result and sequence numbers continue across restarts and match cycles.
 
-The client reconnects with its last applied sequence. The server buffers new deliveries while it streams the stored gap, flushes that buffer and sends sync_complete. The UI only marks the connection live after checking the cursor. Commentary currently describes recorded outcomes using templates.
+The client reconnects with its last applied sequence. The server buffers new deliveries while it streams the stored gap, flushes that buffer and sends sync_complete. The UI only marks the connection live after checking the cursor. Commentary starts with the recorded outcome and updates asynchronously when Gemini is configured.
 
 ## Day 3 fan features
 
@@ -39,6 +39,19 @@ Sign in to predict runs for the next over. The first delivery locks that over, e
 - The match socket sends chat and leaderboard events alongside deliveries. Only ball events advance the delivery cursor.
 
 Set GEMINI_API_KEY and optionally GEMINI_MODEL in the server environment for AI moderation. Message text is sent to Gemini for classification after local screening. Without a key, development uses a limited local filter. Production rejects new chat submissions when moderation is unavailable (HTTP 503). No credentials belong in Git.
+
+## Day 4 AI and offline viewing
+
+- POST /api/matches/demo/ask accepts {"question":"Who is the top scorer?"} and returns answer and seq. Try last over, current partnership, boundaries, chase requirements or a player’s full name. Gemini classifies questions. The server computes figures from the saved state or a sequence-bounded database query. Unsupported requests are declined.
+- GET /api/matches/demo/summaries returns the two most recent completed innings, each with three highlights. Open the highlights in Match centre after an innings ends.
+- When GEMINI_API_KEY is set, each new delivery creates a persistent job alongside the ball. Two background workers compose a one-line call from verified fragments. Gemini selects and orders verified recap facts. Only validated choices are accepted. The socket publishes commentary and innings_summary events separately. Workers lease jobs for 30 seconds and attempt them up to five times. Monitor the jobs collection and provider quotas before hosting. At 2.5 seconds per ball, expect roughly 34,560 commentary requests daily before retries.
+- Without a key, templates, recorded summaries and local question matching remain available. The automated tests simulate provider output and never require a live key.
+
+### Offline scorecard
+
+Run npm run build and npm start. If the development server is already running, use the built app at http://localhost:4000 after building. Vite on port 5173 does not install a service worker. Use HTTPS on a hosted domain.
+
+Visit online first, wait for Live, then install from a supporting browser or reload offline. The service worker caches only public files. IndexedDB saves the public scorecard and current match deliveries. The offline view shows the last delivery time, disables live actions and replays missed balls when the connection returns.
 
 ## Checks and hosting
 

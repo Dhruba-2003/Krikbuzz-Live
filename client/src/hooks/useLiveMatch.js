@@ -1,9 +1,14 @@
+import { cacheMatch, restore } from '../services/offline'
 import { useEffect, useState } from 'react'
 import { deliver } from '@krikbuzz/shared/cricketEngine.js'
 
 export function useLive() {
   const [data, set] = useState(null)
   const [status, update] = useState('Connecting')
+
+  useEffect(() => {
+    if (data && status === 'Live') cacheMatch(data).catch(() => {})
+  }, [data, status])
 
   useEffect(() => {
     let current, socket, timer, watchdog
@@ -30,10 +35,23 @@ export function useLive() {
       delay = Math.min(10000, delay * 2)
     }
 
+    async function recover(attempt) {
+      const snapshot = await restore().catch(() => null)
+      if (attempt === generation && !current && snapshot?.state && snapshot.balls?.length) {
+        current = snapshot
+        set(current)
+      }
+    }
+
     async function connect() {
       disconnect()
-      if (!navigator.onLine) return offline()
       const attempt = generation
+      if (!navigator.onLine) {
+        update('Offline')
+        if (!current) await recover(attempt)
+        return
+      }
+      const reconnecting = !!current
       try {
         if (!current) {
           const response = await fetch('/api/matches/demo', { cache: 'no-store', signal: AbortSignal.timeout(10000) })
@@ -72,6 +90,17 @@ export function useLive() {
           if (b.type === 'sync_complete') {
             if (b.seq !== current.state.seq) return retry()
             update('Live')
+            // Commentary may have arrived for already-seen deliveries during the outage.
+            if (reconnecting) {
+              fetch('/api/matches/demo', { cache: 'no-store' })
+                .then(r => r.ok ? r.json() : null)
+                .then(snapshot => {
+                  if (attempt !== generation || snapshot?.state.seq !== current.state.seq) return
+                  const latest = new Map(current.balls.filter(b => b.source === 'gemini').map(b => [b.seq, b]))
+                  current = { state: snapshot.state, balls: snapshot.balls.map(b => latest.get(b.seq) || b) }
+                  set(current)
+                }).catch(() => {})
+            }
             delay = 500
             return
           }
@@ -82,6 +111,7 @@ export function useLive() {
           set(current)
         }
       } catch {
+        if (!current) await recover(attempt)
         if (attempt === generation) retry()
       }
     }

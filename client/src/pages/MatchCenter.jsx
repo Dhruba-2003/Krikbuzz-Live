@@ -28,11 +28,16 @@ export function MatchCenter({ tab, go, user, show }) {
           <label>Simulated match</label>
         </div>
         {!s ? (
-          <p role="status">{status} to the match…</p>
+          <p role="status">{status === 'Offline' ? 'Offline. Open the match online once to save a scorecard.' : status + ' to the match…'}</p>
         ) : (
           <>
             <div className="grid">
               <div>
+                {!live && (
+                  <p role="status" className="saved-score">
+                    {status} · Last delivery at {new Date(data.balls[0]?.time ?? data.saved).toLocaleString()}
+                  </p>
+                )}
                 <Hero s={s} i={i} status={status} />
                 {fan.error && <p className="notice" role="alert">{fan.error}</p>}
                 {tab === 0 && <Summaries live={live} />}

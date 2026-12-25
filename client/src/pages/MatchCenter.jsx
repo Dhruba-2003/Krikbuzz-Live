@@ -1,3 +1,4 @@
+import { AskMatch } from '../components/ai/AskMatch'
 import { Summaries } from '../components/ai/Summaries'
 import { Predictions, Leaderboard } from '../components/predictions/Predictions'
 import { Conversation } from '../components/chat/Conversation'
@@ -41,6 +42,7 @@ export function MatchCenter({ tab, go, user, show }) {
                     <Predictions {...controls} s={s} history />
                   </>
                 )}
+                {tab === 5 && <AskMatch live={live} key={s.cycle} />}
                 {tab === 4 && <Conversation {...controls} />}
                 {tab >= 3 ? null : tab === 0 ? (
                   <Feed balls={data.balls} />

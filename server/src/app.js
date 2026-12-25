@@ -1,3 +1,4 @@
+import { ask } from './routes/ask.js'
 import { chat } from './routes/chat.js'
 import { predictions } from './routes/predictions.js'
 import { ZodError } from 'zod'
@@ -13,6 +14,7 @@ export async function createApp() {
   await auth(app)
   app.locals.game = await simulator()
   matches(app, app.locals.game)
+  ask(app, app.locals.game)
   predictions(app, app.locals.game)
   chat(app, event => app.locals.broadcast?.(event))
   app.use(express.static('client/dist'))

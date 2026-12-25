@@ -1,0 +1,21 @@
+.ask { order: 1 }
+.ask .message { border-top: 1px solid var(--edge) }
+.suggestions { display: flex; flex-wrap: wrap; gap: 8px; padding: 0 18px 6px }
+.suggestions button {
+  background: var(--soft);
+  color: var(--green);
+  border-radius: 16px;
+  padding: 9px 13px;
+  font-size: 13px;
+}
+.short-name { display: none }
+@media (max-width: 680px) {
+  .short-name { display: inline }
+  .wide-name { display: none }
+  .suggestions { padding-inline: 12px }
+  .suggestions button { font-size: 12px; padding-inline: 10px }
+}
+@media (min-width: 851px) and (max-width: 1040px) {
+  header .wrap { gap: 10px }
+  nav { gap: 14px; margin-left: 8px }
+}

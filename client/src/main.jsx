@@ -4,4 +4,5 @@ import '@fontsource-variable/inter'
 import App from './App'
 import './index.css'
 import './fans.css'
+import './ask.css'
 createRoot(document.getElementById('root')).render(<App />)

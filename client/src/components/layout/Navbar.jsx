@@ -11,14 +11,14 @@ export function Navbar({ user, signIn, signOut, tab, go, dark, theme }) {
             Krikbuzz <em>Live</em>
           </button>
           <nav>
-            {['Match centre', 'Scorecard', 'Overs', 'Predict', 'Chat'].map((t, k) => (
+            {['Match centre', 'Scorecard', 'Overs', 'Predict', 'Chat', 'Ask'].map((t, k) => (
               <button
                 key={t}
                 aria-pressed={tab === k}
                 className={tab === k ? 'active' : ''}
                 onClick={() => go(k)}
               >
-                {t}
+                {k === 0 ? <><span className="wide-name">Match centre</span><span className="short-name">Live</span></> : t}
               </button>
             ))}
           </nav>

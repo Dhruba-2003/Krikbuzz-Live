@@ -31,7 +31,13 @@ test('model work is asynchronous, persisted and limited to recorded facts', asyn
   assert.equal(update.seq, event.seq)
   assert.doesNotMatch(update.commentary, /999/)
   assert.equal((await Ball.findOne({ seq: event.seq }).lean()).commentary, update.commentary)
+  const patterns = new Map()
+  const first = await compose({ kind: 'ball', data: event }, patterns)
+  assert.equal(first.reusedPattern, false)
   result = { open: 999, close: 0 }
+  const later = await compose({ kind: 'ball', data: { ...event, batter: 'New batter' } }, patterns)
+  assert.equal(later.reusedPattern, true)
+  assert.match(later.commentary, /New batter/)
   await assert.rejects(compose({ kind: 'ball', data: event }), /Invalid fragments/)
 
   let state = fresh(100)

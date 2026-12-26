@@ -1,6 +1,20 @@
 import WebSocket from 'ws'
 import '../src/config/env.js'
 const base = new URL(process.env.BASE_URL || 'http://localhost:' + (process.env.PORT || 4000)).origin
+// Use the midpoint of the lowest round-trip sample. Keep raw readings visible too.
+let rtt = Infinity, offset = 0
+for (let i = 0; i < 8; i++) {
+  const before = Date.now()
+  const response = await fetch(base + '/api/health')
+  const after = Date.now()
+  await response.text()
+  const stamp = Number(response.headers.get('x-server-time'))
+  if (stamp && after - before < rtt) {
+    rtt = after - before
+    offset = Math.round(stamp - (before + after) / 2)
+  }
+}
+console.log({ roundTripMs: rtt, serverMinusClientMs: offset })
 const { state } = await (await fetch(base + '/api/matches/demo')).json()
 const since = state.seq
 const total = Number(process.env.BALLS || 122)
@@ -29,7 +43,7 @@ await Promise.all(
           const b = JSON.parse(raw)
           if (b.type !== 'ball') return
           if (++last !== b.seq) return reject(Error('Duplicate or gap'))
-          latencies.push(Date.now() - b.time)
+          latencies.push(Date.now() + offset - b.time)
           if (last === since + total) {
             ws.close()
             resolve()
@@ -77,5 +91,6 @@ console.log({
   p95: p(0.95),
   p99: p(0.99),
   max: p(1),
+  rawMax: p(1) - offset,
 })
 if (p(1) >= 1000 || latencies[0] < 0) process.exitCode = 1

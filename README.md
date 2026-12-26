@@ -1,5 +1,7 @@
 # Krikbuzz Live
 
+[Open the live match centre](https://krikbuzz-production-4998ef2e.up.railway.app) · [Health check](https://krikbuzz-production-4998ef2e.up.railway.app/api/health) · [Architecture](ARCHITECTURE.md)
+
 Follow a simulated India vs Australia T20 with fictional players. The public match centre shows the score, legal overs, run rate, batting and bowling figures, over history and a filterable delivery feed. Sign up or sign in for a fan account.
 
 ## Local development
@@ -44,7 +46,7 @@ Set GEMINI_API_KEY and optionally GEMINI_MODEL in the server environment for AI 
 
 - POST /api/matches/demo/ask accepts {"question":"Who is the top scorer?"} and returns answer and seq. Try last over, current partnership, boundaries, chase requirements or a player’s full name. Gemini classifies questions. The server computes figures from the saved state or a sequence-bounded database query. Unsupported requests are declined.
 - GET /api/matches/demo/summaries returns the two most recent completed innings, each with three highlights. Open the highlights in Match centre after an innings ends.
-- When GEMINI_API_KEY is set, each new delivery creates a persistent job alongside the ball. Two background workers compose a one-line call from verified fragments. Gemini selects and orders verified recap facts. Only validated choices are accepted. The socket publishes commentary and innings_summary events separately. Workers lease jobs for 30 seconds and attempt them up to five times. Monitor the jobs collection and provider quotas before hosting. At 2.5 seconds per ball, expect roughly 34,560 commentary requests daily before retries.
+- When GEMINI_API_KEY is set, each new delivery creates a persistent job alongside the ball. Two background workers compose a one-line call from verified fragments. Gemini selects fragment indexes. Workers reuse validated index pairs for matching outcomes, available endings, innings and sixth-ball status until restart. The reusedPattern flag identifies these calls. Names, scores and overs always come from the individual delivery. Gemini also selects and orders verified recap facts. The socket publishes commentary and innings_summary events separately. Workers lease jobs for 30 seconds and attempt them up to five times. Monitor the jobs collection and provider quotas.
 - Without a key, templates, recorded summaries and local question matching remain available. The automated tests simulate provider output and never require a live key.
 
 ### Offline scorecard
@@ -76,6 +78,6 @@ Run npm test for scoring, authentication, admin permissions, restart recovery an
 
 With the app running, execute npm run test:load from the root in a separate terminal. The default is 50 clients and 122 deliveries per client, roughly five minutes. Set BASE_URL to the authorized deployment origin for a hosted run. Set BALLS to a smaller positive integer for a smoke test. Synchronize server and client clocks before measuring a remote deployment.
 
-The script measures milliseconds from the simulator's event timestamp to client receipt. It fails on sequence gaps, duplicates, early disconnects, timeouts, negative latency or any delivery taking at least one second. Local results do not establish public-link performance.
+The script measures milliseconds from the simulator's event timestamp to client receipt. It estimates server clock offset from the fastest of eight health requests and reports round-trip time, offset, raw maximum and corrected percentiles. Asymmetric network delays can bias the estimate. It fails on sequence gaps, duplicates, early disconnects, timeouts, negative latency or any corrected delivery taking at least one second. Local results do not establish public-link performance.
 
 After the timed deliveries, the test opens a replacement socket up to ten sequences behind. It verifies consecutive replay through the original cursor, waits for sync_complete and checks the next live ball. Replay latency is excluded from the live percentiles.

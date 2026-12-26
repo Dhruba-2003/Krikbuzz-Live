@@ -15,11 +15,14 @@ export async function queueJobs(s, b, session) {
   if (jobs.length) await Job.insertMany(jobs, { session })
   return recap
 }
-export async function compose(job) {
+export async function compose(job, patterns) {
   const b = job.data
   if (job.kind === 'ball') {
     const options = phrases(b)
-    const choice = await generate(
+    // Cache only index pairs. No player, score, commentary or prompt is shared across balls.
+    const key = JSON.stringify([options.open, options.close.length, b.ball === 6, b.innings])
+    const cached = patterns?.get(key)
+    const choice = cached || await generate(
       'Write a one-line cricket call using only the supplied facts. Compose it by selecting the most fitting zero-based opening and closing fragment indexes. Return {"open":0,"close":0} with your chosen indexes.',
       { ball: b, options }
     )
@@ -30,7 +33,12 @@ export async function compose(job) {
       !options.close[choice.close]
     )
       throw Error('Invalid fragments')
-    return { commentary: options.open[choice.open] + ' ' + options.close[choice.close], source: 'gemini' }
+    if (!cached) patterns?.set(key, { open: choice.open, close: choice.close })
+    return {
+      commentary: options.open[choice.open] + ' ' + options.close[choice.close],
+      source: 'gemini',
+      reusedPattern: Boolean(cached),
+    }
   }
   const result = await generate(
     'Edit the innings recap. Choose exactly three distinct highlights in order of importance by zero-based index and select one highlight to lead the summary. Return {"order":[0,1,2],"lead":0}.',
@@ -52,6 +60,7 @@ export async function compose(job) {
 export function worker(broadcast) {
   if (!enabled) return () => {}
   let stopped = false
+  const patterns = new Map()
   async function run() {
     if (stopped) return
     let job
@@ -62,7 +71,7 @@ export function worker(broadcast) {
         { sort: { due: 1 }, returnDocument: 'after' }
       )
       if (!job) return
-      const update = await compose(job)
+      const update = await compose(job, patterns)
       if (job.kind === 'ball') {
         await Ball.updateOne({ seq: job.data.seq }, { $set: update })
         broadcast({ type: 'commentary', seq: job.data.seq, ...update })

@@ -11,7 +11,8 @@ export async function createApp() {
   const app = express()
   if (process.env.RAILWAY_ENVIRONMENT_ID) app.set('trust proxy', 1)
   app.use(express.json({ limit: '8kb' }))
-  app.get('/api/health', (req, res) => res.json({ status: 'ok' }))
+  app.get('/api/health', (req, res) =>
+    res.set('Cache-Control', 'no-store').set('X-Server-Time', String(Date.now())).json({ status: 'ok' }))
   await auth(app)
   app.locals.game = await simulator()
   matches(app, app.locals.game)

@@ -9,6 +9,7 @@ import { auth } from './routes/auth.js'
 
 export async function createApp() {
   const app = express()
+  if (process.env.RAILWAY_ENVIRONMENT_ID) app.set('trust proxy', 1)
   app.use(express.json({ limit: '8kb' }))
   app.get('/api/health', (req, res) => res.json({ status: 'ok' }))
   await auth(app)

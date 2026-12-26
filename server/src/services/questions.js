@@ -21,7 +21,7 @@ function leaders(players, key) {
       .map((a) => a.name)
       .join(', ') +
     ' with ' +
-    highest
+    highest + (key === 'r' ? (highest === 1 ? ' run' : ' runs') : '')
   )
 }
 export async function answer(question, s) {
@@ -94,7 +94,7 @@ export async function answer(question, s) {
     n = Math.floor(f.legal / 6)
   switch (intent) {
     case 'top':
-      return bat.length ? 'Leading scorer ' + scope + ': ' + leaders(bat, 'r') + ' runs.' : refusal
+      return bat.length ? 'Leading scorer ' + scope + ': ' + leaders(bat, 'r') + '.' : refusal
     case 'bowling':
       if (!bowl.length) return refusal
       return bowl.some((a) => a.w)

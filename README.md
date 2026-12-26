@@ -69,7 +69,7 @@ Run npm test for scoring, authentication, admin permissions, restart recovery an
 
 - [Architecture and trade-offs](ARCHITECTURE.md) covers replay, transaction boundaries, AI grounding and scaling to 100,000 fans.
 - **Test login** — Start as a guest. Use Sign in → Create account with a fresh test email and an 8–128 character password. Sign out and back in with that pair. No shared administrator password is published.
-- **Feature status** — The simulator, reconnect replay, fan predictions, standings, chat, match questions, innings recaps and offline scorecard are implemented. Live Gemini verification and public hosting checks are pending. Redis multi-instance fan-out, push notifications and voice input are outside this release.
+- **Feature status** — The simulator, reconnect replay, fan predictions, standings, chat, match questions, innings recaps and offline scorecard are implemented. An isolated live Gemini check generated commentary, accepted a friendly chat message, blocked harassment with HTTP 422 and returned the recorded top scorer. An earlier provider timeout caused HTTP 503 on chat. Redis multi-instance fan-out, push notifications and voice input are outside this release.
 - **AI usage log** — Codex assisted with implementation, UI revisions, automated tests and documentation. Gemini receives submitted chat text for moderation, questions for intent selection and recorded match facts for commentary and recaps. Provider tests use controlled responses.
 
 ### Reproduce the WebSocket measurement

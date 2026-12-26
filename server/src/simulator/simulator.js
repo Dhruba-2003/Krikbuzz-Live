@@ -26,6 +26,7 @@ export async function simulator() {
   // Timer and administrator requests share one ordered writer.
   let tail = Promise.resolve()
   let publish = () => {}
+  const stale = Symbol('stale snapshot')
   function tick() {
     const task = tail.then(async () => {
       const previousCycle = state.cycle
@@ -36,11 +37,24 @@ export async function simulator() {
           { $set: { state: next } },
           { session }
         )
-        if (!result.modifiedCount) throw Error('Another simulator advanced this match')
+        if (!result.modifiedCount) return stale
         await Ball.create([event], { session })
         await settle(next, event, session)
         return queueJobs(next, event, session)
       })
+      // A retiring replica can still commit during a rolling deployment.
+      // Resume at its committed boundary instead of repeatedly writing a stale cursor.
+      if (recap === stale) {
+        const latest = await Match.findById('demo').lean()
+        const missed = await Ball.find({
+          matchId: 'demo', seq: { $gt: state.seq, $lte: latest.state.seq },
+        }, '-_id').sort({ seq: 1 }).lean()
+        if (!missed.length || missed.some((b, i) => b.seq !== state.seq + i + 1) ||
+            missed.at(-1).seq !== latest.state.seq) throw Error('Incomplete simulator handover')
+        state = { ...latest.state, teams, format: 'T20' }
+        for (const ball of missed) publish(ball)
+        return missed.at(-1)
+      }
       state = next
       publish(event)
       if (recap) publish({ type: 'innings_summary', ...recap })

@@ -6,7 +6,7 @@ Follow a simulated India vs Australia T20 with fictional players. The public mat
 
 Use Node 24 or 26. From the project root run npm ci and npm run dev. Open http://localhost:5173. The API runs on port 4000.
 
-Copy .env.example to .env for custom settings. Without MONGODB_URI, development starts a local MongoDB replica set with storage under .local/db. The first launch may download MongoDB. Without JWT_SECRET, local sessions expire on restart.
+Copy [.env.example](.env.example) to the ignored `.env` at the repository root for custom settings. Keep the template blank for credentials. Set `PORT` to change the default 4000 for both the API and Vite's development proxy. Restart both processes after editing it. Without MONGODB_URI, development starts a local MongoDB replica set with storage under .local/db. The first launch may download MongoDB. Without JWT_SECRET, local sessions expire on restart.
 
 To seed an administrator, set ADMIN_EMAIL and ADMIN_PASSWORD to a new account before starting the server. Remove those settings after provisioning. Public signup always assigns the fan role.
 
@@ -56,3 +56,26 @@ Visit online first, wait for Live, then install from a supporting browser or rel
 ## Checks and hosting
 
 Run npm test for scoring, authentication, admin permissions, restart recovery and ordered replay across 50 local sockets. Use one always-on server instance and enable WebSocket upgrades on /ws. Run npm run build followed by npm start to serve the compiled site on port 4000. For production configure MONGODB_URI and a random JWT_SECRET of at least 32 characters. Keep credentials outside Git.
+
+### Railway deployment
+
+1. Connect the main branch at the repository root. Railway uses the Dockerfile and railway.json. Let the platform supply PORT. The app trusts one ingress proxy when RAILWAY_ENVIRONMENT_ID is present.
+2. In the service variables, set MONGODB_URI with the target database name, JWT_SECRET, GEMINI_API_KEY and optionally GEMINI_MODEL. Give the database user read/write access to that database and authorize the service's outbound address in Atlas. Use an isolated database for local development.
+3. Stop other simulators using the same database before starting this service. An existing admin account persists in MongoDB. Only supply ADMIN_EMAIL and ADMIN_PASSWORD when creating an administrator.
+4. Generate an HTTPS domain. Check that /api/health returns `{"status":"ok"}`. Open a private browser window and verify the score advances, then register a fan and test a prediction, a chat message and a question. Inspect the commentary source and try reloading offline after the first online visit.
+5. Run the socket measurement below from a machine close to the hosting region. A successful health check alone does not confirm ongoing database connectivity or provider capacity.
+
+## Evaluation and walkthrough
+
+- [Architecture and trade-offs](ARCHITECTURE.md) covers replay, transaction boundaries, AI grounding and scaling to 100,000 fans.
+- **Test login** — Start as a guest. Use Sign in → Create account with a fresh test email and an 8–128 character password. Sign out and back in with that pair. No shared administrator password is published.
+- **Feature status** — The simulator, reconnect replay, fan predictions, standings, chat, match questions, innings recaps and offline scorecard are implemented. Live Gemini verification and public hosting checks are pending. Redis multi-instance fan-out, push notifications and voice input are outside this release.
+- **AI usage log** — Codex assisted with implementation, UI revisions, automated tests and documentation. Gemini receives submitted chat text for moderation, questions for intent selection and recorded match facts for commentary and recaps. Provider tests use controlled responses.
+
+### Reproduce the WebSocket measurement
+
+With the app running, execute npm run test:load from the root in a separate terminal. The default is 50 clients and 122 deliveries per client, roughly five minutes. Set BASE_URL to the authorized deployment origin for a hosted run. Set BALLS to a smaller positive integer for a smoke test. Synchronize server and client clocks before measuring a remote deployment.
+
+The script measures milliseconds from the simulator's event timestamp to client receipt. It fails on sequence gaps, duplicates, early disconnects, timeouts, negative latency or any delivery taking at least one second. Local results do not establish public-link performance.
+
+After the timed deliveries, the test opens a replacement socket up to ten sequences behind. It verifies consecutive replay through the original cursor, waits for sync_complete and checks the next live ball. Replay latency is excluded from the live percentiles.

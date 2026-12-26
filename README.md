@@ -76,6 +76,8 @@ Run npm test for scoring, authentication, admin permissions, restart recovery an
 
 ### Reproduce the WebSocket measurement
 
+On 27 December 2026 (IST), the Singapore Railway deployment at commit `12757b6` delivered 122 consecutive balls to each of 50 clients in a 307-second run. All 6,100 events arrived in order, and the replacement socket replayed the gap and resumed live delivery. Corrected latency was 373 ms at p50, 537 ms at p95, 642 ms at p99 and 1,234 ms at maximum. The raw maximum was 1,770 ms. The fastest clock sample had 110 ms round-trip time and a server-minus-client offset of −536 ms. **The run failed the strict maximum of under one second.** The same workload against a local server using Atlas previously reached a maximum of 694 ms.
+
 With the app running, execute npm run test:load from the root in a separate terminal. The default is 50 clients and 122 deliveries per client, roughly five minutes. Set BASE_URL to the authorized deployment origin for a hosted run. Set BALLS to a smaller positive integer for a smoke test. Synchronize server and client clocks before measuring a remote deployment.
 
 The script measures milliseconds from the simulator's event timestamp to client receipt. It estimates server clock offset from the fastest of eight health requests and reports round-trip time, offset, raw maximum and corrected percentiles. Asymmetric network delays can bias the estimate. It fails on sequence gaps, duplicates, early disconnects, timeouts, negative latency or any corrected delivery taking at least one second. Local results do not establish public-link performance.

@@ -14,6 +14,9 @@ test('roles, restart, replay and 50 simultaneous fans', { timeout: 60000 }, asyn
       silent: true,
       env: {
         ...process.env,
+        NODE_ENV: 'test',
+        GEMINI_API_KEY: '',
+        JWT_SECRET: randomUUID(),
         PORT: '0',
         MONGODB_URI: db.getUri('test'),
         ADMIN_EMAIL: admin.email,

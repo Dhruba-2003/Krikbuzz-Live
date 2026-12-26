@@ -7,6 +7,7 @@
     "dev:client": "npm run dev -w client",
     "start": "node server/src/server.js",
     "build": "npm run build -w client",
+    "pretest": "node --input-type=module -e \"import { MongoBinary } from 'mongodb-memory-server-core'; await MongoBinary.getPath()\"",
     "test": "node --test",
     "test:load": "node server/scripts/fans.js"
   },
